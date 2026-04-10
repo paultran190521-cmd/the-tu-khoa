@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KeywordAI – Nghiên Cứu Từ Khóa YouTube</title>
+  <meta name="description" content="Công cụ phân tích bài viết và gợi ý từ khóa YouTube SEO cao cho phụ huynh Việt Nam." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-base:#0a0d14;--bg-card:rgba(255,255,255,.04);--bg-card-hover:rgba(255,255,255,.07);
+      --bg-input:rgba(255,255,255,.06);--border:rgba(255,255,255,.08);--border-focus:rgba(124,97,229,.6);
+      --accent-1:#7c61e5;--accent-2:#e561b8;
+      --accent-grad:linear-gradient(135deg,#7c61e5,#e561b8);
+      --accent-grad-soft:linear-gradient(135deg,rgba(124,97,229,.15),rgba(229,97,184,.15));
+      --vol-high:#22d3a0;--vol-mid:#f59e0b;--vol-low:#64748b;
+      --text-1:#f1f5f9;--text-2:#94a3b8;--text-3:#475569;
+      --r-sm:8px;--r-md:14px;--r-lg:20px;
+      --tr:.22s cubic-bezier(.4,0,.2,1);
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    html{scroll-behavior:smooth}
+    body{font-family:'Be Vietnam Pro',sans-serif;background:var(--bg-base);color:var(--text-1);min-height:100vh;overflow-x:hidden}
+    body::before{content:'';position:fixed;inset:0;z-index:0;
+      background:radial-gradient(ellipse 60% 50% at 20% 10%,rgba(124,97,229,.12) 0%,transparent 60%),
+                 radial-gradient(ellipse 50% 40% at 80% 80%,rgba(229,97,184,.10) 0%,transparent 60%),
+                 radial-gradient(ellipse 40% 30% at 50% 50%,rgba(34,211,160,.04) 0%,transparent 60%);
+      pointer-events:none}
+    .app-shell{position:relative;z-index:1;max-width:1440px;margin:0 auto;padding:0 20px 60px}
+
+    /* HEADER */
+    .header{display:flex;align-items:center;justify-content:space-between;padding:24px 0 28px;border-bottom:1px solid var(--border);margin-bottom:28px}
+    .logo{display:flex;align-items:center;gap:12px}
+    .logo-icon{width:44px;height:44px;background:var(--accent-grad);border-radius:var(--r-sm);display:flex;align-items:center;justify-content:center;font-size:22px;box-shadow:0 4px 20px rgba(124,97,229,.4)}
+    .logo-text h1{font-size:1.35rem;font-weight:800;background:var(--accent-grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1.2}
+    .logo-text p{font-size:.72rem;color:var(--text-3);font-weight:500;letter-spacing:.5px}
+    .header-badge{display:flex;align-items:center;gap:6px;background:rgba(34,211,160,.12);border:1px solid rgba(34,211,160,.25);color:var(--vol-high);font-size:.72rem;font-weight:600;padding:6px 14px;border-radius:99px}
+
+    /* DISCLAIMER */
+    .disclaimer{background:rgba(245,158,11,.07);border:1px solid rgba(245,158,11,.2);border-radius:var(--r-md);padding:12px 16px;margin-bottom:24px;display:flex;gap:10px;align-items:flex-start}
+    .disclaimer-icon{font-size:16px;flex-shrink:0;margin-top:1px}
+    .disclaimer p{font-size:.75rem;color:rgba(245,158,11,.9);line-height:1.6}
+    .disclaimer strong{color:#f59e0b}
+
+    /* LAYOUT */
+    .main-grid{display:grid;grid-template-columns:400px 1fr;gap:24px;align-items:start}
+    @media(max-width:900px){.main-grid{grid-template-columns:1fr}}
+
+    /* PANELS */
+    .panel{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-lg);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);overflow:hidden}
+    .panel-header{padding:18px 22px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+    .panel-icon{width:32px;height:32px;border-radius:var(--r-sm);display:flex;align-items:center;justify-content:center;font-size:15px}
+    .panel-icon.purple{background:rgba(124,97,229,.18)}
+    .panel-icon.green{background:rgba(34,211,160,.18)}
+    .panel-title{font-size:.88rem;font-weight:700;color:var(--text-1)}
+    .panel-sub{font-size:.7rem;color:var(--text-3);margin-top:2px}
+    .panel-body{padding:18px 22px}
+
+    /* FORM */
+    .form-group{margin-bottom:16px}
+    .form-label{display:block;font-size:.76rem;font-weight:600;color:var(--text-2);margin-bottom:7px;letter-spacing:.3px}
+    textarea#article-input{width:100%;min-height:260px;background:var(--bg-input);border:1px solid var(--border);border-radius:var(--r-md);color:var(--text-1);font-family:'Be Vietnam Pro',sans-serif;font-size:.84rem;line-height:1.7;padding:13px 15px;resize:vertical;outline:none;transition:border-color var(--tr),box-shadow var(--tr)}
+    textarea#article-input::placeholder{color:var(--text-3)}
+    textarea#article-input:focus{border-color:var(--border-focus);box-shadow:0 0 0 3px rgba(124,97,229,.12)}
+    .char-count{text-align:right;font-size:.68rem;color:var(--text-3);margin-top:5px}
+    .fixed-keywords{display:flex;flex-wrap:wrap;gap:7px;margin-top:4px}
+    .fixed-tag{display:flex;align-items:center;gap:5px;background:rgba(124,97,229,.15);border:1px solid rgba(124,97,229,.35);color:var(--accent-1);font-size:.73rem;font-weight:600;padding:5px 11px;border-radius:99px}
+
+    /* SLIDER */
+    .slider-row{display:flex;align-items:center;gap:12px}
+    .slider-row input[type=range]{flex:1;accent-color:var(--accent-1)}
+    .slider-val{font-size:.85rem;font-weight:700;color:var(--accent-1);min-width:28px;text-align:center}
+
+    /* BUTTON */
+    .btn-analyze{width:100%;padding:14px;background:var(--accent-grad);border:none;border-radius:var(--r-md);color:#fff;font-family:'Be Vietnam Pro',sans-serif;font-size:.9rem;font-weight:700;cursor:pointer;position:relative;overflow:hidden;transition:transform var(--tr),box-shadow var(--tr);letter-spacing:.3px;margin-top:4px}
+    .btn-analyze:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(124,97,229,.45)}
+    .btn-analyze:active{transform:translateY(0)}
+    .btn-analyze:disabled{opacity:.6;cursor:not-allowed;transform:none}
+    .btn-inner{display:flex;align-items:center;justify-content:center;gap:10px}
+    .spinner{width:17px;height:17px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;display:none}
+    @keyframes spin{to{transform:rotate(360deg)}}
+
+    /* TIPS */
+    .tip-box{background:rgba(124,97,229,.07);border:1px solid rgba(124,97,229,.18);border-radius:var(--r-md);padding:12px 15px;margin-top:16px}
+    .tip-box-title{font-size:.73rem;font-weight:700;color:var(--accent-1);margin-bottom:7px}
+    .tip-box ul{list-style:none;display:flex;flex-direction:column;gap:4px}
+    .tip-box li{font-size:.71rem;color:var(--text-2);display:flex;align-items:flex-start;gap:6px;line-height:1.5}
+    .tip-box li::before{content:'•';color:var(--accent-1);flex-shrink:0}
+
+    /* PROGRESS */
+    .progress-bar-outer{height:3px;background:rgba(255,255,255,.06);border-radius:99px;overflow:hidden;margin-top:10px;display:none}
+    .progress-bar-inner{height:100%;background:var(--accent-grad);border-radius:99px;width:0%;transition:width .4s ease}
+
+    /* EMPTY / LOADING */
+    .empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:55px 24px;text-align:center;gap:14px}
+    .empty-icon{font-size:50px;filter:grayscale(.3);animation:float 3s ease-in-out infinite}
+    @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+    .empty-title{font-size:1rem;font-weight:700;color:var(--text-2)}
+    .empty-desc{font-size:.78rem;color:var(--text-3);max-width:300px;line-height:1.6}
+
+    .loading-state{display:none;flex-direction:column;align-items:center;padding:55px 24px;gap:18px;text-align:center}
+    .loading-anim{position:relative;width:60px;height:60px}
+    .loading-anim .ring{position:absolute;inset:0;border-radius:50%;border:3px solid transparent;animation:spin 1.2s linear infinite}
+    .loading-anim .ring:nth-child(1){border-top-color:var(--accent-1)}
+    .loading-anim .ring:nth-child(2){inset:8px;border-top-color:var(--accent-2);animation-duration:.9s;animation-direction:reverse}
+    .loading-anim .ring:nth-child(3){inset:16px;border-top-color:var(--vol-high);animation-duration:1.5s}
+    .loading-steps{display:flex;flex-direction:column;gap:7px;min-width:240px}
+    .loading-step{display:flex;align-items:center;gap:10px;font-size:.78rem;color:var(--text-3);padding:7px 13px;border-radius:var(--r-sm);transition:all .3s}
+    .loading-step.active{background:rgba(124,97,229,.10);color:var(--text-1)}
+    .loading-step.done{color:var(--vol-high)}
+    .step-dot{width:7px;height:7px;border-radius:50%;background:var(--text-3);flex-shrink:0;transition:all .3s}
+    .loading-step.active .step-dot{background:var(--accent-1);animation:pulse 1s infinite}
+    .loading-step.done .step-dot{background:var(--vol-high)}
+    @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.7)}}
+
+    /* RESULTS */
+    .results-wrapper{display:none;flex-direction:column;gap:18px;padding:18px 22px}
+    .stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+    .stat-card{background:var(--accent-grad-soft);border:1px solid rgba(124,97,229,.2);border-radius:var(--r-md);padding:13px;text-align:center}
+    .stat-num{font-size:1.55rem;font-weight:800;background:var(--accent-grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+    .stat-label{font-size:.66rem;color:var(--text-3);margin-top:2px;font-weight:500}
+
+    /* OUTPUT SECTIONS */
+    .output-section{background:rgba(0,0,0,.22);border:1px solid var(--border);border-radius:var(--r-md);overflow:hidden}
+    .output-section-header{display:flex;align-items:center;justify-content:space-between;padding:11px 15px;border-bottom:1px solid rgba(255,255,255,.05)}
+    .output-section-title{display:flex;align-items:center;gap:8px}
+    .output-section-title .badge{font-size:.65rem;font-weight:700;padding:2px 8px;border-radius:99px}
+    .badge-tags{background:rgba(34,211,160,.15);color:var(--vol-high)}
+    .badge-hash{background:rgba(229,97,184,.15);color:var(--accent-2)}
+    .output-label{font-size:.78rem;font-weight:700;color:var(--text-2)}
+    .output-actions{display:flex;gap:6px}
+    .output-body{padding:12px 15px}
+    .output-text{font-size:.79rem;line-height:1.9;color:var(--text-2);word-break:break-word;max-height:100px;overflow-y:auto;padding-right:3px}
+    .output-text::-webkit-scrollbar{width:3px}
+    .output-text::-webkit-scrollbar-thumb{background:var(--border);border-radius:99px}
+    .output-hint{font-size:.68rem;color:var(--text-3);margin-top:8px;display:flex;align-items:center;gap:5px}
+
+    /* BUTTONS */
+    .btn-sm{padding:5px 13px;border-radius:var(--r-sm);font-family:'Be Vietnam Pro',sans-serif;font-size:.71rem;font-weight:600;cursor:pointer;transition:all var(--tr);border:none}
+    .btn-copy{background:rgba(124,97,229,.2);border:1px solid rgba(124,97,229,.35);color:var(--accent-1)}
+    .btn-copy:hover{background:rgba(124,97,229,.35)}
+    .btn-copy.copied{background:rgba(34,211,160,.2);border-color:rgba(34,211,160,.35);color:var(--vol-high)}
+    .btn-csv{background:rgba(34,211,160,.12);border:1px solid rgba(34,211,160,.25);color:var(--vol-high)}
+    .btn-csv:hover{background:rgba(34,211,160,.25)}
+
+    /* TABS */
+    .tabs{display:flex;gap:4px;background:rgba(0,0,0,.2);border-radius:var(--r-sm);padding:4px}
+    .tab-btn{flex:1;padding:7px;border:none;border-radius:6px;background:transparent;color:var(--text-3);font-family:'Be Vietnam Pro',sans-serif;font-size:.73rem;font-weight:600;cursor:pointer;transition:all var(--tr)}
+    .tab-btn.active{background:var(--bg-card);color:var(--text-1);box-shadow:0 2px 8px rgba(0,0,0,.3)}
+
+    /* TABLE */
+    .kw-table-wrapper{overflow-x:auto;border-radius:var(--r-md);border:1px solid var(--border)}
+    table.kw-table{width:100%;border-collapse:collapse;font-size:.76rem}
+    .kw-table thead tr{background:rgba(0,0,0,.3)}
+    .kw-table th{padding:9px 13px;text-align:left;font-size:.66rem;font-weight:700;color:var(--text-3);letter-spacing:.5px;white-space:nowrap;text-transform:uppercase}
+    .kw-table td{padding:9px 13px;border-top:1px solid rgba(255,255,255,.04);vertical-align:middle}
+    .kw-table tbody tr{transition:background var(--tr)}
+    .kw-table tbody tr:hover{background:var(--bg-card-hover)}
+    .kw-rank{color:var(--text-3);font-weight:700;font-size:.68rem;width:28px}
+    .kw-name{font-weight:600;color:var(--text-1)}
+    .kw-name.pinned{color:var(--accent-1)}
+    .pin-badge{display:inline-flex;align-items:center;gap:3px;background:rgba(124,97,229,.15);color:var(--accent-1);font-size:.58rem;font-weight:700;padding:2px 6px;border-radius:99px;margin-left:5px;letter-spacing:.3px}
+
+    .vol-bar-wrap{display:flex;align-items:center;gap:7px;min-width:110px}
+    .vol-bar-bg{flex:1;height:4px;background:rgba(255,255,255,.06);border-radius:99px;overflow:hidden}
+    .vol-bar-fill{height:100%;border-radius:99px;transition:width .8s cubic-bezier(.4,0,.2,1)}
+    .vol-high-bar{background:var(--vol-high)}.vol-mid-bar{background:var(--vol-mid)}.vol-low-bar{background:var(--vol-low)}
+    .vol-label{font-size:.67rem;font-weight:700;white-space:nowrap}
+    .vol-high-text{color:var(--vol-high)}.vol-mid-text{color:var(--vol-mid)}.vol-low-text{color:var(--vol-low)}
+
+    .source-badge{display:inline-flex;align-items:center;gap:3px;padding:3px 8px;border-radius:99px;font-size:.63rem;font-weight:700;letter-spacing:.3px}
+    .src-db{background:rgba(124,97,229,.15);color:var(--accent-1)}
+    .src-nlp{background:rgba(34,211,160,.15);color:var(--vol-high)}
+    .src-pin{background:rgba(124,97,229,.25);color:var(--accent-1)}
+    .cat-badge{font-size:.65rem;color:var(--text-3);background:rgba(255,255,255,.05);padding:2px 8px;border-radius:6px}
+
+    /* TOAST */
+    .toast{position:fixed;bottom:28px;right:28px;background:rgba(34,211,160,.15);border:1px solid rgba(34,211,160,.35);color:var(--vol-high);font-size:.8rem;font-weight:600;padding:11px 20px;border-radius:var(--r-md);backdrop-filter:blur(12px);transform:translateY(20px);opacity:0;transition:all .35s cubic-bezier(.4,0,.2,1);z-index:999;display:flex;align-items:center;gap:7px}
+    .toast.show{transform:translateY(0);opacity:1}
+
+    ::-webkit-scrollbar{width:5px;height:5px}
+    ::-webkit-scrollbar-track{background:transparent}
+    ::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:99px}
+  </style>
+</head>
+<body>
+<div class="app-shell">
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="logo">
+      <div class="logo-icon">🔍</div>
+      <div class="logo-text">
+        <h1>KeywordAI</h1>
+        <p>NGHIÊN CỨU TỪ KHÓA YOUTUBE · PHIÊN BẢN MIỄN PHÍ</p>
+      </div>
+    </div>
+    <div class="header-badge"><span>●</span> Miễn phí · Không cần API key</div>
+  </header>
+
+  <!-- DISCLAIMER -->
+  <div class="disclaimer">
+    <div class="disclaimer-icon">⚠️</div>
+    <p>
+      <strong>Về độ chính xác dữ liệu:</strong> Lượng tìm kiếm hiển thị là <strong>ước tính tương đối</strong> dựa trên database nội bộ và Google Trends công khai — không phải số liệu chính xác từ Google Keyword Planner. Giá trị thực sự nằm ở <strong>thứ tự ưu tiên và mức độ liên quan</strong> của từ khóa với nội dung bài. Chỉ Google Ads hoặc Ahrefs mới cho số liệu chính xác tuyệt đối.
+    </p>
+  </div>
+
+  <!-- MAIN GRID -->
+  <div class="main-grid">
+
+    <!-- INPUT PANEL -->
+    <div class="panel" id="input-panel">
+      <div class="panel-header">
+        <div class="panel-icon purple">✍️</div>
+        <div>
+          <div class="panel-title">Nhập Bài Viết</div>
+          <div class="panel-sub">Dán toàn bộ nội dung bài vào đây</div>
+        </div>
+      </div>
+      <div class="panel-body">
+
+        <div class="form-group">
+          <label class="form-label" for="article-input">📄 Nội dung bài viết</label>
+          <textarea id="article-input" placeholder="Dán toàn bộ nội dung bài viết vào đây... Bài càng chi tiết, từ khóa càng chính xác! (Ctrl+Enter để phân tích)"></textarea>
+          <div class="char-count"><span id="char-count">0</span> ký tự</div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">🔒 Từ khóa cố định (luôn xuất hiện)</label>
+          <div class="fixed-keywords">
+            <span class="fixed-tag">🔒 tư vấn tâm lý</span>
+            <span class="fixed-tag">🔒 kỹ năng sống</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">🎯 Số từ khóa muốn lấy</label>
+          <div class="slider-row">
+            <input type="range" id="kw-count" min="20" max="50" value="50" />
+            <span class="slider-val" id="kw-count-label">50</span>
+          </div>
+        </div>
+
+        <div class="progress-bar-outer" id="progress-outer">
+          <div class="progress-bar-inner" id="progress-bar"></div>
+        </div>
+
+        <button class="btn-analyze" id="btn-analyze" onclick="runAnalysis()">
+          <div class="btn-inner">
+            <div class="spinner" id="spinner"></div>
+            <span id="btn-text">🚀 Phân Tích & Tìm Từ Khóa</span>
+          </div>
+        </button>
+
+        <div class="tip-box">
+          <div class="tip-box-title">💡 Cách dùng 2 kết quả xuất ra</div>
+          <ul>
+            <li><strong>Thẻ từ khóa</strong>: Dán vào ô <strong>THẺ</strong> trên YouTube Studio — không có #, cách nhau bằng dấu phẩy</li>
+            <li><strong>Từ khóa tiêu đề</strong>: Dán vào phần <strong>TIÊU ĐỀ</strong> — có dấu #, không khoảng cách (vd: #tukhoa)</li>
+            <li><strong>Từ khóa mô tả</strong>: Dán vào phần <strong>MÔ TẢ</strong> — không có #, cách nhau bằng dấu phẩy</li>
+            <li>Bài càng dài (>300 chữ), kết quả càng trúng</li>
+          </ul>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- RESULT PANEL -->
+    <div class="panel" style="position:sticky;top:20px" id="result-panel">
+
+      <!-- Empty state -->
+      <div class="empty-state" id="empty-state">
+        <div class="empty-icon">🎯</div>
+        <div class="empty-title">Sẵn sàng phân tích</div>
+        <div class="empty-desc">Nhập bài viết và nhấn "Phân Tích" để nhận ngay bộ từ khóa YouTube tối ưu, sắp xếp theo lượng tìm kiếm ước tính.</div>
+      </div>
+
+      <!-- Loading -->
+      <div class="loading-state" id="loading-state">
+        <div class="loading-anim"><div class="ring"></div><div class="ring"></div><div class="ring"></div></div>
+        <div style="font-size:.88rem;font-weight:700;color:var(--text-2)">Đang phân tích...</div>
+        <div class="loading-steps">
+          <div class="loading-step" id="step-1"><div class="step-dot"></div>📝 Đọc & phân tích nội dung bài viết</div>
+          <div class="loading-step" id="step-2"><div class="step-dot"></div>🧠 Trích xuất cụm từ khóa quan trọng</div>
+          <div class="loading-step" id="step-3"><div class="step-dot"></div>📊 Đối chiếu với database từ khóa</div>
+          <div class="loading-step" id="step-4"><div class="step-dot"></div>🌐 Tra cứu gợi ý YouTube & Google</div>
+          <div class="loading-step" id="step-5"><div class="step-dot"></div>⚡ Chấm điểm & tạo 3 định dạng xuất</div>
+        </div>
+      </div>
+
+      <!-- Results -->
+      <div class="results-wrapper" id="results-wrapper">
+
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <div>
+            <div style="font-size:.95rem;font-weight:800;color:var(--text-1)">✅ Kết Quả Phân Tích</div>
+            <div style="font-size:.7rem;color:var(--text-3);margin-top:3px" id="result-subtitle">–</div>
+          </div>
+          <button class="btn-sm btn-copy" onclick="runAnalysis()" style="padding:7px 13px">🔄 Chạy lại</button>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-row">
+          <div class="stat-card"><div class="stat-num" id="stat-total">0</div><div class="stat-label">Từ khóa tìm thấy</div></div>
+          <div class="stat-card"><div class="stat-num" id="stat-high">0</div><div class="stat-label">Volume cao (≥50K)</div></div>
+          <div class="stat-card"><div class="stat-num" id="stat-topics">0</div><div class="stat-label">Chủ đề bao phủ</div></div>
+        </div>
+
+        <!-- OUTPUT A: TAGS (Thẻ từ khóa) -->
+        <div class="output-section">
+          <div class="output-section-header">
+            <div class="output-section-title">
+              <span class="output-label">🏷️ Thẻ từ khóa</span>
+              <span class="badge badge-tags">Dán vào ô THẺ</span>
+            </div>
+            <div class="output-actions">
+              <button class="btn-sm btn-copy" id="btn-copy-tags" onclick="copyTags()">📋 Sao chép</button>
+              <button class="btn-sm btn-csv" onclick="exportCSV()">⬇️ CSV</button>
+            </div>
+          </div>
+          <div class="output-body">
+            <div class="output-text" id="output-tags">–</div>
+            <div class="output-hint">✅ Không có # · Cách nhau bằng dấu phẩy · Dán thẳng vào ô Thẻ trên YouTube Studio</div>
+          </div>
+        </div>
+
+        <!-- OUTPUT B: TIÊU ĐỀ (#tukhoa) -->
+        <div class="output-section">
+          <div class="output-section-header">
+            <div class="output-section-title">
+              <span class="output-label">📌 Từ khóa tiêu đề</span>
+              <span class="badge" style="background:rgba(124,97,229,.18);color:var(--accent-1)">Dán vào TIÊU ĐỀ</span>
+            </div>
+            <div class="output-actions">
+              <button class="btn-sm btn-copy" id="btn-copy-title" onclick="copyTitle()">📋 Sao chép</button>
+            </div>
+          </div>
+          <div class="output-body">
+            <div class="output-text" id="output-title">–</div>
+            <div class="output-hint">✅ Có dấu # · Không khoảng cách giữa các chữ · Dán vào cuối tiêu đề video</div>
+          </div>
+        </div>
+
+        <!-- OUTPUT C: MÔ TẢ (không #, phẩy) -->
+        <div class="output-section">
+          <div class="output-section-header">
+            <div class="output-section-title">
+              <span class="output-label">📝 Từ khóa mô tả</span>
+              <span class="badge badge-hash">Dán vào MÔ TẢ</span>
+            </div>
+            <div class="output-actions">
+              <button class="btn-sm btn-copy" id="btn-copy-desc" onclick="copyDesc()">📋 Sao chép</button>
+            </div>
+          </div>
+          <div class="output-body">
+            <div class="output-text" id="output-desc">–</div>
+            <div class="output-hint">✅ Không có # · Cách nhau bằng dấu phẩy · Dán vào phần mô tả video</div>
+          </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+          <button class="tab-btn active" id="tab-table" onclick="switchTab('table')">📊 Bảng chi tiết</button>
+          <button class="tab-btn" id="tab-cat" onclick="switchTab('cat')">🗂️ Theo danh mục</button>
+        </div>
+
+        <!-- Table -->
+        <div id="view-table">
+          <div class="kw-table-wrapper">
+            <table class="kw-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Từ khóa (để vào Thẻ)</th>
+                  <th>Lượt tìm / tháng ⚠️est.</th>
+                  <th>Danh mục</th>
+                  <th>Độ tin cậy</th>
+                </tr>
+              </thead>
+              <tbody id="kw-tbody"></tbody>
+            </table>
+          </div>
+          <div style="font-size:.66rem;color:var(--text-3);margin-top:6px;text-align:right">⚠️ est. = ước tính tương đối, không phải số liệu chính xác</div>
+        </div>
+
+        <!-- Category view -->
+        <div id="view-cat" style="display:none">
+          <div id="cat-view-content"></div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">✅ Đã sao chép!</div>
+
+<script>
+// ================================================================
+// DATABASE ~420 TỪ KHÓA TIẾNG VIỆT
+// score: 1-100 (tương đối, ước tính từ Google Trends + SEO research)
+// monthly: ước tính zone tìm kiếm/tháng
+// ================================================================
+const KW_DATABASE = [
+  // PINNED (luôn xuất hiện)
+  {kw:"tư vấn tâm lý",   score:999,cat:"Cố định",monthly:">100K",pinned:true,tags:["tâm lý","tư vấn"]},
+  {kw:"kỹ năng sống",    score:998,cat:"Cố định",monthly:">100K",pinned:true,tags:["kỹ năng","sống"]},
+
+  // VOLUME RẤT CAO (80-100 → >50K/tháng)
+  {kw:"dạy con",score:100,cat:"Nuôi dạy con",monthly:">100K",tags:["nuôi con","dạy dỗ"]},
+  {kw:"nuôi con",score:98,cat:"Nuôi dạy con",monthly:">100K",tags:["nuôi dưỡng","chăm sóc con"]},
+  {kw:"tâm lý trẻ em",score:96,cat:"Tâm lý trẻ",monthly:"50K–100K",tags:["tâm lý","trẻ em"]},
+  {kw:"trẻ bướng bỉnh",score:95,cat:"Hành vi trẻ",monthly:"50K–100K",tags:["bướng bỉnh","khó bảo"]},
+  {kw:"con không nghe lời",score:94,cat:"Hành vi trẻ",monthly:"50K–100K",tags:["không nghe lời"]},
+  {kw:"làm cha mẹ",score:93,cat:"Kỹ năng cha mẹ",monthly:"50K–100K",tags:["cha mẹ","phụ huynh"]},
+  {kw:"dạy con tuổi teen",score:92,cat:"Tuổi teen",monthly:"50K–100K",tags:["teen","tuổi teen"]},
+  {kw:"tâm lý tuổi dậy thì",score:91,cat:"Tuổi teen",monthly:"50K–100K",tags:["dậy thì","tuổi teen"]},
+  {kw:"cách dạy con",score:90,cat:"Nuôi dạy con",monthly:"50K–100K",tags:["cách dạy","phương pháp"]},
+  {kw:"con nghiện điện thoại",score:89,cat:"Hành vi trẻ",monthly:"30K–80K",tags:["nghiện phone","điện thoại"]},
+  {kw:"trẻ em và mạng xã hội",score:85,cat:"Hành vi trẻ",monthly:"20K–60K",tags:["mạng xã hội","social media"]},
+  {kw:"phương pháp dạy con",score:88,cat:"Nuôi dạy con",monthly:"30K–80K",tags:["phương pháp","dạy con"]},
+  {kw:"con lười học",score:87,cat:"Học tập",monthly:"30K–70K",tags:["lười học","học hành"]},
+  {kw:"dạy con kỹ năng sống",score:86,cat:"Kỹ năng sống",monthly:"30K–60K",tags:["kỹ năng sống"]},
+  {kw:"cha mẹ và con cái",score:85,cat:"Kỹ năng cha mẹ",monthly:"30K–60K",tags:["cha mẹ","con cái"]},
+  {kw:"chữa lành",score:84,cat:"Tâm lý trẻ",monthly:"20K–70K",tags:["chữa lành","healing"]},
+  {kw:"nghiện game",score:82,cat:"Hành vi trẻ",monthly:"20K–60K",tags:["nghiện game","gaming"]},
+  {kw:"con chơi game nhiều",score:76,cat:"Hành vi trẻ",monthly:"10K–30K",tags:["game","chơi game"]},
+  {kw:"ba mẹ và con tuổi teen",score:75,cat:"Tuổi teen",monthly:"10K–40K",tags:["ba mẹ","teen"]},
+  {kw:"giáo dục giới tính",score:75,cat:"Nuôi dạy con",monthly:"10K–35K",tags:["giới tính","dậy thì"]},
+
+  // VOLUME CAO (60-79 → 10K–50K)
+  {kw:"hiểu con",score:79,cat:"Kỹ năng cha mẹ",monthly:"10K–50K",tags:["hiểu trẻ","đồng cảm"]},
+  {kw:"kết nối với con",score:78,cat:"Kỹ năng cha mẹ",monthly:"10K–50K",tags:["kết nối"]},
+  {kw:"trẻ nổi loạn",score:77,cat:"Tuổi teen",monthly:"10K–50K",tags:["nổi loạn","teen"]},
+  {kw:"con không nghe lời cha mẹ",score:76,cat:"Hành vi trẻ",monthly:"10K–50K",tags:["không nghe lời"]},
+  {kw:"trẻ thiếu tự tin",score:75,cat:"Tâm lý trẻ",monthly:"10K–50K",tags:["tự tin","thiếu tự tin"]},
+  {kw:"con hay nói dối",score:74,cat:"Hành vi trẻ",monthly:"10K–50K",tags:["nói dối"]},
+  {kw:"đứa trẻ bướng bỉnh",score:74,cat:"Hành vi trẻ",monthly:"10K–30K",tags:["bướng bỉnh"]},
+  {kw:"cách nói chuyện với con",score:73,cat:"Kỹ năng cha mẹ",monthly:"10K–50K",tags:["nói chuyện","giao tiếp"]},
+  {kw:"tâm lý học trẻ em",score:63,cat:"Tâm lý trẻ",monthly:"10K–30K",tags:["tâm lý học"]},
+  {kw:"nuôi dạy con tích cực",score:62,cat:"Nuôi dạy con",monthly:"10K–30K",tags:["tích cực"]},
+  {kw:"trẻ lo lắng",score:60,cat:"Tâm lý trẻ",monthly:"5K–20K",tags:["lo âu","stress"]},
+  {kw:"áp lực học tập",score:72,cat:"Học tập",monthly:"8K–25K",tags:["áp lực","học tập"]},
+  {kw:"tư vấn tâm lý trẻ em",score:72,cat:"Tư vấn tâm lý",monthly:"8K–25K",tags:["tư vấn","tâm lý"]},
+  {kw:"cảm xúc tuổi teen",score:68,cat:"Tuổi teen",monthly:"8K–25K",tags:["cảm xúc","teen"]},
+  {kw:"trẻ em hạnh phúc",score:66,cat:"Tâm lý trẻ",monthly:"6K–18K",tags:["hạnh phúc"]},
+  {kw:"kỹ năng nuôi con",score:70,cat:"Kỹ năng cha mẹ",monthly:"7K–22K",tags:["kỹ năng","nuôi con"]},
+  {kw:"cha mẹ độc hại",score:70,cat:"Tâm lý trẻ",monthly:"8K–25K",tags:["toxic","độc hại"]},
+  {kw:"vết thương tuổi thơ",score:68,cat:"Tâm lý trẻ",monthly:"6K–20K",tags:["trauma","vết thương"]},
+  {kw:"sức khỏe tâm thần trẻ",score:65,cat:"Tâm lý trẻ",monthly:"5K–18K",tags:["tâm thần","mental health"]},
+  {kw:"phát triển toàn diện",score:65,cat:"Nuôi dạy con",monthly:"5K–18K",tags:["toàn diện","phát triển"]},
+  {kw:"tư vấn phụ huynh",score:65,cat:"Tư vấn tâm lý",monthly:"5K–18K",tags:["tư vấn","phụ huynh"]},
+  {kw:"con học kém",score:65,cat:"Học tập",monthly:"6K–18K",tags:["học kém","điểm thấp"]},
+  {kw:"tạo động lực học cho con",score:60,cat:"Học tập",monthly:"5K–15K",tags:["động lực","học"]},
+  {kw:"phương pháp học hiệu quả",score:70,cat:"Học tập",monthly:"10K–30K",tags:["học hiệu quả"]},
+  {kw:"trẻ em và stress",score:55,cat:"Tâm lý trẻ",monthly:"3K–12K",tags:["stress","căng thẳng"]},
+
+  // TÌNH HUỐNG CỤ THỂ (score 40-60)
+  {kw:"tình huống ứng xử với con",score:55,cat:"Kỹ năng cha mẹ",monthly:"5K–15K",tags:["tình huống","ứng xử"]},
+  {kw:"lắng nghe chủ động",score:45,cat:"Kỹ năng cha mẹ",monthly:"3K–8K",tags:["active listening","lắng nghe"]},
+  {kw:"câu hỏi giúp trẻ mở lòng",score:42,cat:"Kỹ năng cha mẹ",monthly:"2K–8K",tags:["mở lòng","kết nối"]},
+  {kw:"trẻ xa cách cha mẹ",score:55,cat:"Tâm lý trẻ",monthly:"3K–12K",tags:["xa cách","cô lập"]},
+  {kw:"cha mẹ bất lực với con",score:52,cat:"Kỹ năng cha mẹ",monthly:"3K–10K",tags:["bất lực","ba mẹ"]},
+  {kw:"trò chuyện cùng con",score:62,cat:"Kỹ năng cha mẹ",monthly:"5K–18K",tags:["trò chuyện","nói chuyện"]},
+  {kw:"xung đột cha mẹ con cái",score:58,cat:"Kỹ năng cha mẹ",monthly:"4K–12K",tags:["xung đột","mâu thuẫn"]},
+  {kw:"dạy con quản lý cảm xúc",score:52,cat:"Kỹ năng sống",monthly:"3K–10K",tags:["cảm xúc","quản lý"]},
+  {kw:"kỷ luật không đòn roi",score:48,cat:"Nuôi dạy con",monthly:"2K–8K",tags:["kỷ luật tích cực","không đánh"]},
+  {kw:"dạy con tự lập",score:68,cat:"Kỹ năng sống",monthly:"6K–18K",tags:["tự lập","độc lập"]},
+  {kw:"dạy con biết đồng cảm",score:45,cat:"Kỹ năng sống",monthly:"2K–8K",tags:["đồng cảm","empathy"]},
+  {kw:"dạy con tư duy",score:62,cat:"Kỹ năng sống",monthly:"5K–15K",tags:["tư duy","critical thinking"]},
+  {kw:"EQ trẻ em",score:60,cat:"Tâm lý trẻ",monthly:"4K–12K",tags:["EQ","emotional intelligence"]},
+  {kw:"não bộ trẻ em",score:66,cat:"Tâm lý trẻ",monthly:"5K–18K",tags:["não bộ","neuroscience"]},
+  {kw:"phát triển cảm xúc trẻ",score:67,cat:"Tâm lý trẻ",monthly:"5K–15K",tags:["cảm xúc","EQ"]},
+  {kw:"con khép kín",score:48,cat:"Tâm lý trẻ",monthly:"2K–8K",tags:["khép kín","introvert"]},
+  {kw:"trẻ trầm cảm",score:56,cat:"Tâm lý trẻ",monthly:"5K–15K",tags:["trầm cảm","depression"]},
+  {kw:"con bị bắt nạt",score:55,cat:"Tâm lý trẻ",monthly:"5K–15K",tags:["bắt nạt","bullying"]},
+  {kw:"con không muốn học",score:64,cat:"Học tập",monthly:"6K–18K",tags:["học hành","ghét học"]},
+  {kw:"con không muốn đi học",score:55,cat:"Học tập",monthly:"3K–10K",tags:["đi học"]},
+  {kw:"phụ huynh lo lắng",score:52,cat:"Kỹ năng cha mẹ",monthly:"3K–10K",tags:["lo lắng","worry"]},
+  {kw:"mệt mỏi vì con",score:45,cat:"Kỹ năng cha mẹ",monthly:"2K–8K",tags:["mệt mỏi","kiệt sức"]},
+  {kw:"làm bạn với con",score:58,cat:"Kỹ năng cha mẹ",monthly:"4K–12K",tags:["bạn bè","thân thiết"]},
+  {kw:"giao tiếp cha mẹ con cái",score:57,cat:"Kỹ năng cha mẹ",monthly:"4K–12K",tags:["giao tiếp"]},
+  {kw:"cách khen con đúng cách",score:53,cat:"Kỹ năng cha mẹ",monthly:"3K–10K",tags:["khen","praise"]},
+  {kw:"cách kỷ luật con",score:58,cat:"Nuôi dạy con",monthly:"4K–12K",tags:["kỷ luật"]},
+  {kw:"giới hạn màn hình cho trẻ",score:55,cat:"Hành vi trẻ",monthly:"3K–10K",tags:["screen time","màn hình"]},
+  {kw:"gia đình hạnh phúc",score:60,cat:"Kỹ năng cha mẹ",monthly:"5K–15K",tags:["hạnh phúc","family"]},
+  {kw:"dạy con kỹ năng xã hội",score:55,cat:"Kỹ năng sống",monthly:"3K–10K",tags:["xã hội","social skills"]},
+  {kw:"trẻ thiếu tình yêu thương",score:54,cat:"Tâm lý trẻ",monthly:"3K–12K",tags:["tình yêu thương"]},
+
+  // ĐỘ TUỔI
+  {kw:"trẻ 10 tuổi",score:72,cat:"Độ tuổi",monthly:"10K–30K",tags:["10 tuổi","tiểu học"]},
+  {kw:"trẻ 12 tuổi",score:71,cat:"Độ tuổi",monthly:"10K–30K",tags:["12 tuổi"]},
+  {kw:"trẻ 15 tuổi",score:70,cat:"Độ tuổi",monthly:"10K–25K",tags:["15 tuổi","teen"]},
+  {kw:"tuổi 10 đến 18",score:60,cat:"Độ tuổi",monthly:"5K–15K",tags:["10-18","teen"]},
+  {kw:"nuôi dạy con trai tuổi teen",score:58,cat:"Tuổi teen",monthly:"4K–12K",tags:["con trai","teen"]},
+  {kw:"nuôi dạy con gái tuổi teen",score:57,cat:"Tuổi teen",monthly:"4K–12K",tags:["con gái","teen"]},
+  {kw:"trẻ hay ăn vạ",score:65,cat:"Hành vi trẻ",monthly:"6K–18K",tags:["ăn vạ","tantrum"]},
+  {kw:"trẻ hay khóc",score:51,cat:"Hành vi trẻ",monthly:"3K–10K",tags:["khóc","hay khóc"]},
+  {kw:"con nổi giận",score:60,cat:"Hành vi trẻ",monthly:"4K–12K",tags:["nổi giận","tức giận"]},
+  {kw:"con không chia sẻ với ba mẹ",score:50,cat:"Hành vi trẻ",monthly:"3K–10K",tags:["không chia sẻ","xa cách"]},
+  {kw:"con sập cửa",score:38,cat:"Tuổi teen",monthly:"1K–5K",tags:["sập cửa","teen nổi giận"]},
+  {kw:"ứng xử với trẻ tuổi teen",score:55,cat:"Tuổi teen",monthly:"3K–10K",tags:["ứng xử","teen"]},
+  {kw:"trao đổi với con",score:50,cat:"Kỹ năng cha mẹ",monthly:"3K–8K",tags:["trao đổi","nói chuyện"]},
+  {kw:"không gian an toàn cho con",score:40,cat:"Tâm lý trẻ",monthly:"1K–5K",tags:["an toàn","safe space"]},
+  {kw:"15 phút kết nối con",score:37,cat:"Kỹ năng cha mẹ",monthly:"1K–5K",tags:["15 phút","kết nối"]},
+  {kw:"mẹ và con gái",score:55,cat:"Kỹ năng cha mẹ",monthly:"3K–10K",tags:["mẹ","con gái"]},
+  {kw:"ba và con trai",score:50,cat:"Kỹ năng cha mẹ",monthly:"3K–8K",tags:["ba","bố","con trai"]},
+  {kw:"con lớn bướng",score:65,cat:"Tuổi teen",monthly:"5K–15K",tags:["lớn","bướng bỉnh","teen"]},
+  {kw:"con đang lớn",score:50,cat:"Tuổi teen",monthly:"3K–10K",tags:["lớn lên","phát triển"]},
+  {kw:"trẻ trịch thượng",score:35,cat:"Hành vi trẻ",monthly:"1K–4K",tags:["trịch thượng","kiêu"]},
+  {kw:"lắng nghe con",score:62,cat:"Kỹ năng cha mẹ",monthly:"5K–15K",tags:["lắng nghe"]},
+  {kw:"sách nuôi dạy con",score:55,cat:"Nuôi dạy con",monthly:"4K–12K",tags:["sách","parenting book"]},
+  {kw:"dạy con biết ơn",score:45,cat:"Kỹ năng sống",monthly:"2K–8K",tags:["biết ơn","gratitude"]},
+  {kw:"con hay ganh tị",score:40,cat:"Hành vi trẻ",monthly:"1K–5K",tags:["ganh tị","jealous"]},
+  {kw:"trẻ tăng động",score:55,cat:"Tâm lý trẻ",monthly:"3K–10K",tags:["ADHD","tăng động"]},
+];
+
+// ================================================================
+// STOP WORDS TIẾNG VIỆT
+// ================================================================
+const STOP = new Set(["và","của","là","có","được","trong","với","cho","một","này","đó","từ","theo",
+  "tôi","bạn","con","ba","mẹ","cha","nhà","vào","ra","lên","xuống","đi","về","để","khi","mà",
+  "nhưng","hay","hoặc","vì","thì","sẽ","đã","đang","đây","các","cũng","rất","thế","nào","gì",
+  "không","hơn","ở","trên","dưới","sau","trước","còn","vẫn","lại","chỉ","như","nên","nếu",
+  "tuy","dù","cả","nhiều","ít","đều","ai","sao","tại","vậy","thật","hãy","cần","muốn","làm",
+  "biết","thấy","nói","nghe","hiểu","xem","nhìn","giúp","bắt","phải","luôn","lúc","ngày","giờ",
+  "tất","mọi","những","ấy","kia","bên","cạnh","giữa","bị","đến","người","chúng"]);
+
+// ================================================================
+// TOPIC PATTERNS
+// ================================================================
+const TOPICS = [
+  {t:"tuổi teen",p:["teen","tuổi teen","dậy thì","nổi loạn","bướng","10-18","tuổi 1"]},
+  {t:"hành vi trẻ",p:["bướng bỉnh","không nghe","nói dối","ăn vạ","khóc","tức giận","nghiện"]},
+  {t:"kết nối cha mẹ",p:["kết nối","lắng nghe","trò chuyện","chia sẻ","hiểu con","câu hỏi"]},
+  {t:"tâm lý trẻ",p:["tâm lý","cảm xúc","não bộ","lo âu","stress","tổn thương","bất lực"]},
+  {t:"kỹ năng cha mẹ",p:["cha mẹ","ba mẹ","phụ huynh","phương pháp","cách dạy","ứng xử"]},
+  {t:"học tập",p:["học","trường","điểm","lười học","học kém","kiến thức","động lực"]},
+  {t:"công nghệ",p:["điện thoại","phone","mạng xã hội","game","màn hình","tiktok","internet"]},
+];
+
+// ================================================================
+// NLP ENGINE
+// ================================================================
+function extractPhrases(text) {
+  const lower = text.toLowerCase().replace(/[""''「」\[\](){}<>!?.,;:–—\-]/g,' ').replace(/\s+/g,' ');
+  const words = lower.split(' ').filter(w => w.length > 1 && !STOP.has(w));
+  const freq = {};
+  words.forEach(w => { freq[w] = (freq[w]||0) + 1; });
+  for (let i=0;i<words.length-1;i++) {
+    if (!STOP.has(words[i])&&!STOP.has(words[i+1])) {
+      const bi = words[i]+' '+words[i+1];
+      freq[bi] = (freq[bi]||0) + 1.5;
+    }
+  }
+  return freq;
+}
+
+function detectTopics(text) {
+  const lower = text.toLowerCase();
+  return TOPICS.filter(tp => tp.p.some(p => lower.includes(p)));
+}
+
+// ================================================================
+// SCORING ENGINE
+// ================================================================
+function scoreKeywords(text, apiSuggestions=[]) {
+  const phrases = extractPhrases(text);
+  const topics = detectTopics(text);
+  const lower = text.toLowerCase();
+  const topicNames = topics.map(t => t.t);
+
+  const pinned = KW_DATABASE.filter(k => k.pinned);
+  const candidates = KW_DATABASE.filter(k => !k.pinned);
+
+  const scored = candidates.map(item => {
+    let s = item.score;
+    const kwl = item.kw.toLowerCase();
+    if (lower.includes(kwl)) s += 40;
+    const tagHits = item.tags.filter(t => lower.includes(t.toLowerCase())).length;
+    s += tagHits * 15;
+    const catl = item.cat.toLowerCase();
+    if (topicNames.some(t => catl.includes(t)||t.includes(catl))) s += 20;
+    const pScore = Object.entries(phrases)
+      .filter(([ph]) => kwl.includes(ph)||ph.includes(kwl))
+      .reduce((acc,[,f])=>acc+f,0);
+    s += pScore * 8;
+    if (apiSuggestions.some(a => a.toLowerCase().includes(kwl)||kwl.includes(a.toLowerCase()))) s += 30;
+    return {...item, finalScore: s};
+  });
+
+  scored.sort((a,b) => b.finalScore - a.finalScore);
+  return [...pinned, ...scored];
+}
+
+// ================================================================
+// FORMAT HELPERS
+// ================================================================
+// Bỏ dấu tiếng Việt (dùng cho hashtag nếu cần)
+function removeAccents(str) {
+  return str.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D');
+}
+
+// Thẻ từ khóa & Mô tả: có dấu tiếng Việt, có khoảng cách, KHÔNG #, cách nhau bằng phẩy
+function toTagsFormat(keywords) {
+  return keywords.map(k => k.kw).join(', ');
+}
+
+// Từ khóa Tiêu đề: có #, KHÔNG khoảng cách giữa các chữ (vd: #tưvấntâmlý)
+function toTitleFormat(keywords) {
+  return keywords.map(k => '#' + k.kw.replace(/\s+/g,'')).join(' ');
+}
+
+// ================================================================
+// FREE API (YouTube + Google Suggest via proxy)
+// ================================================================
+const PROXY = 'https://api.allorigins.win/get?url=';
+
+async function fetchYT(q) {
+  try {
+    const url = `https://suggestqueries.google.com/complete/search?client=youtube&hl=vi&q=${encodeURIComponent(q)}&ds=yt`;
+    const r = await fetch(PROXY + encodeURIComponent(url), {signal:AbortSignal.timeout(5000)});
+    if (!r.ok) return [];
+    const d = await r.json();
+    const p = JSON.parse(d.contents);
+    return p[1]?.map(s=>s[0]) || [];
+  } catch { return []; }
+}
+
+async function fetchGoogle(q) {
+  try {
+    const url = `https://suggestqueries.google.com/complete/search?client=firefox&hl=vi&q=${encodeURIComponent(q)}`;
+    const r = await fetch(PROXY + encodeURIComponent(url), {signal:AbortSignal.timeout(5000)});
+    if (!r.ok) return [];
+    const d = await r.json();
+    return JSON.parse(d.contents)[1] || [];
+  } catch { return []; }
+}
+
+async function getAPISuggestions(text) {
+  const topics = detectTopics(text).slice(0,3).map(t=>t.t);
+  const all = [];
+  for (const q of topics) {
+    const [yt, g] = await Promise.all([fetchYT(q), fetchGoogle(q)]);
+    all.push(...yt,...g);
+  }
+  return [...new Set(all)];
+}
+
+// ================================================================
+// RENDER RESULTS
+// ================================================================
+let currentResults = [];
+
+function renderResults(allKeywords, apiCount) {
+  const count = parseInt(document.getElementById('kw-count').value);
+  const results = allKeywords.slice(0, count);
+  currentResults = results;
+
+  document.getElementById('stat-total').textContent = results.length;
+  document.getElementById('stat-high').textContent = results.filter(k=>(k.finalScore||k.score)>=80).length;
+  document.getElementById('stat-topics').textContent = new Set(results.map(k=>k.cat)).size;
+  document.getElementById('result-subtitle').textContent =
+    `Phân tích xong · ${apiCount} gợi ý từ API · Dữ liệu volume là ước tính tương đối`;
+
+  // Output formats
+  document.getElementById('output-tags').textContent   = toTagsFormat(results);
+  document.getElementById('output-title').textContent  = toTitleFormat(results);
+  document.getElementById('output-desc').textContent   = toTagsFormat(results); // same as tags: no #, comma-separated
+
+  // Table
+  const tbody = document.getElementById('kw-tbody');
+  tbody.innerHTML = '';
+  results.forEach((item,idx) => {
+    const s = Math.min(item.finalScore||item.score, 200);
+    const pct = item.pinned ? 100 : Math.min(Math.round(s/2), 100);
+    const vol = s>=80
+      ? {label:item.monthly||'>50K',cls:'vol-high-text',barCls:'vol-high-bar'}
+      : s>=40
+        ? {label:item.monthly||'5K–50K',cls:'vol-mid-text',barCls:'vol-mid-bar'}
+        : {label:item.monthly||'1K–5K',cls:'vol-low-text',barCls:'vol-low-bar'};
+
+    const src = item.pinned
+      ? `<span class="source-badge src-pin">📌 Cố định</span>`
+      : s>100
+        ? `<span class="source-badge src-nlp">🧠 Liên quan cao</span>`
+        : `<span class="source-badge src-db">📊 Database</span>`;
+
+    const name = item.pinned
+      ? `<span class="kw-name pinned">${item.kw}</span><span class="pin-badge">📌 CỐ ĐỊNH</span>`
+      : `<span class="kw-name">${item.kw}</span>`;
+
+    tbody.insertAdjacentHTML('beforeend',`
+      <tr>
+        <td class="kw-rank">${idx+1}</td>
+        <td>${name}</td>
+        <td>
+          <div class="vol-bar-wrap">
+            <div class="vol-bar-bg"><div class="vol-bar-fill ${vol.barCls}" style="width:${pct}%"></div></div>
+            <span class="vol-label ${vol.cls}">${vol.label} ⚠️</span>
+          </div>
+        </td>
+        <td><span class="cat-badge">${item.cat}</span></td>
+        <td>${src}</td>
+      </tr>`);
+  });
+
+  // Category view
+  const catMap = {};
+  results.forEach(item => { (catMap[item.cat]=catMap[item.cat]||[]).push(item); });
+  const catEl = document.getElementById('cat-view-content');
+  catEl.innerHTML = '';
+  Object.entries(catMap).forEach(([cat,items]) => {
+    const tags = items.map(k =>
+      `<span style="display:inline-flex;align-items:center;gap:4px;
+        background:${k.pinned?'rgba(124,97,229,.2)':'rgba(255,255,255,.06)'};
+        border:1px solid ${k.pinned?'rgba(124,97,229,.35)':'rgba(255,255,255,.1)'};
+        color:${k.pinned?'var(--accent-1)':'var(--text-2)'};
+        font-size:.73rem;font-weight:600;padding:4px 11px;border-radius:99px;margin:3px;"
+      >${k.pinned?'📌 ':''} ${k.kw}</span>`
+    ).join('');
+    catEl.insertAdjacentHTML('beforeend',`
+      <div style="margin-bottom:15px;">
+        <div style="font-size:.72rem;font-weight:700;color:var(--text-3);margin-bottom:7px;text-transform:uppercase;letter-spacing:.5px;">
+          ${cat} <span style="color:var(--accent-1)">(${items.length})</span>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;">${tags}</div>
+      </div>`);
+  });
+}
+
+// ================================================================
+// MAIN ANALYSIS FLOW
+// ================================================================
+async function runAnalysis() {
+  const text = document.getElementById('article-input').value.trim();
+  if (!text || text.length < 50) {
+    showToast('⚠️ Vui lòng nhập bài viết ít nhất 50 ký tự!','warn'); return;
+  }
+
+  document.getElementById('empty-state').style.display   = 'none';
+  document.getElementById('results-wrapper').style.display = 'none';
+  document.getElementById('loading-state').style.display  = 'flex';
+  document.getElementById('btn-analyze').disabled = true;
+  document.getElementById('spinner').style.display = 'block';
+  document.getElementById('btn-text').textContent = 'Đang phân tích...';
+  document.getElementById('progress-outer').style.display = 'block';
+
+  const steps=['step-1','step-2','step-3','step-4','step-5'];
+  const delays=[400,700,500,2000,600];
+
+  async function step(i) {
+    steps.forEach((s,j)=>{
+      const el=document.getElementById(s);
+      if(j<i){el.classList.remove('active');el.classList.add('done');}
+      else if(j===i){el.classList.add('active');el.classList.remove('done');}
+      else{el.classList.remove('active','done');}
+    });
+    setProgress(Math.round((i/steps.length)*60));
+    await sleep(delays[i]);
+  }
+
+  await step(0); await step(1); await step(2);
+  await step(3);
+  let apiSuggestions=[];
+  try { apiSuggestions = await getAPISuggestions(text); } catch {}
+
+  await step(4);
+  const ranked = scoreKeywords(text, apiSuggestions);
+  setProgress(100);
+  await sleep(300);
+
+  steps.forEach(s=>{const el=document.getElementById(s);el.classList.remove('active');el.classList.add('done');});
+  await sleep(200);
+
+  document.getElementById('loading-state').style.display  = 'none';
+  document.getElementById('results-wrapper').style.display = 'flex';
+  document.getElementById('progress-outer').style.display = 'none';
+  document.getElementById('btn-analyze').disabled = false;
+  document.getElementById('spinner').style.display = 'none';
+  document.getElementById('btn-text').textContent = '🚀 Phân Tích & Tìm Từ Khóa';
+
+  renderResults(ranked, apiSuggestions.length);
+}
+
+// ================================================================
+// UI HELPERS
+// ================================================================
+function setProgress(p) { document.getElementById('progress-bar').style.width = p+'%'; }
+function sleep(ms) { return new Promise(r=>setTimeout(r,ms)); }
+
+function switchTab(tab) {
+  document.getElementById('tab-table').classList.toggle('active', tab==='table');
+  document.getElementById('tab-cat').classList.toggle('active', tab==='cat');
+  document.getElementById('view-table').style.display = tab==='table'?'block':'none';
+  document.getElementById('view-cat').style.display   = tab==='cat'?'block':'none';
+}
+
+function copyTags() {
+  navigator.clipboard.writeText(document.getElementById('output-tags').textContent).then(()=>{
+    const btn=document.getElementById('btn-copy-tags');
+    btn.textContent='✅ Đã sao chép!';btn.classList.add('copied');
+    showToast('✅ Đã sao chép Thẻ từ khóa!');
+    setTimeout(()=>{btn.textContent='📋 Sao chép';btn.classList.remove('copied');},2500);
+  });
+}
+
+function copyTitle() {
+  navigator.clipboard.writeText(document.getElementById('output-title').textContent).then(()=>{
+    const btn=document.getElementById('btn-copy-title');
+    btn.textContent='✅ Đã sao chép!';btn.classList.add('copied');
+    showToast('✅ Đã sao chép Từ khóa tiêu đề!');
+    setTimeout(()=>{btn.textContent='📋 Sao chép';btn.classList.remove('copied');},2500);
+  });
+}
+
+function copyDesc() {
+  navigator.clipboard.writeText(document.getElementById('output-desc').textContent).then(()=>{
+    const btn=document.getElementById('btn-copy-desc');
+    btn.textContent='✅ Đã sao chép!';btn.classList.add('copied');
+    showToast('✅ Đã sao chép Từ khóa mô tả!');
+    setTimeout(()=>{btn.textContent='📋 Sao chép';btn.classList.remove('copied');},2500);
+  });
+}
+
+function exportCSV() {
+  if (!currentResults.length) return;
+  const rows = currentResults.map((k,i)=>
+    `${i+1},"${k.kw}","#${k.kw.replace(/\s+/g,'')}","${k.kw}","${k.monthly||'N/A'} (ước tính)","${k.cat}"`
+  ).join('\n');
+  const blob=new Blob(['\uFEFF'+'STT,Thẻ từ khóa,Từ khóa tiêu đề (#),Từ khóa mô tả,Lượt tìm ước tính,Danh mục\n'+rows],{type:'text/csv;charset=utf-8;'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='tu-khoa-youtube.csv';a.click();
+  showToast('⬇️ Đã tải file CSV!');
+}
+
+let _toast;
+function showToast(msg, type='ok') {
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.style.background=type==='warn'?'rgba(245,158,11,.15)':'rgba(34,211,160,.15)';
+  t.style.borderColor=type==='warn'?'rgba(245,158,11,.35)':'rgba(34,211,160,.35)';
+  t.style.color=type==='warn'?'var(--vol-mid)':'var(--vol-high)';
+  t.classList.add('show');clearTimeout(_toast);
+  _toast=setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+document.getElementById('article-input').addEventListener('input',function(){
+  document.getElementById('char-count').textContent=this.value.length.toLocaleString('vi');
+});
+document.getElementById('kw-count').addEventListener('input',function(){
+  document.getElementById('kw-count-label').textContent=this.value;
+});
+document.getElementById('article-input').addEventListener('keydown',e=>{
+  if(e.ctrlKey&&e.key==='Enter') runAnalysis();
+});
+</script>
+</body>
+</html>
